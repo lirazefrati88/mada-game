@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מעבדת המדען הצעיר - משחק הכנה למבחן</title>
+  <style>
+    :root {
+      --bg1: #fff6e5;
+      --bg2: #e3f6ff;
+      --card: #ffffff;
+      --primary: #ff6b35;
+      --secondary: #2ec4b6;
+      --accent: #ffd166;
+      --purple: #7b61ff;
+      --text: #1f2937;
+      --success: #16a34a;
+      --error: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Rubik", "Arial Rounded MT Bold", "Heebo", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 820px;
+      background: var(--card);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+      border: 4px solid #ffe5b4;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .flask-badge {
+      font-size: 2.2rem;
+      background: #fff0d6;
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 10px rgba(255, 107, 53, 0.2);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.7rem;
+      color: var(--primary);
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 0.95rem;
+      color: #4b5563;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      font-weight: bold;
+    }
+
+    .pill {
+      background: #f3f4f6;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      border: 2px solid #e5e7eb;
+    }
+
+    .pill.score {
+      background: #fff7ed;
+      border-color: #fed7aa;
+      color: #c2410c;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 14px;
+      background: #edf2f7;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--secondary), var(--purple), var(--primary));
+      transition: width 0.4s ease;
+      border-radius: 999px;
+    }
+
+    .topic-tag {
+      display: inline-block;
+      background: #ede9fe;
+      color: #5b21b6;
+      font-weight: bold;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+
+    .question-box {
+      background: #f8fafc;
+      border: 3px dashed #cbd5e1;
+      border-radius: 22px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .visual-emoji {
+      font-size: 3rem;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .question-text {
+      font-size: 1.3rem;
+      font-weight: 700;
+      line-height: 1.5;
+      margin: 0;
+      text-align: center;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .option-btn {
+      background: #ffffff;
+      border: 3px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 16px;
+      font-size: 1.08rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      text-align: right;
+      color: var(--text);
+      box-shadow: 0 4px 0 #e2e8f0;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+      border-color: var(--purple);
+      background: #faf5ff;
+      box-shadow: 0 6px 0 #d8b4fe;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+      opacity: 0.92;
+    }
+
+    .option-btn.correct {
+      background: #dcfce7;
+      border-color: var(--success);
+      box-shadow: 0 5px 0 #86efac;
+      color: #14532d;
+    }
+
+    .option-btn.wrong {
+      background: #fee2e2;
+      border-color: var(--error);
+      box-shadow: 0 5px 0 #fca5a5;
+      color: #7f1d1d;
+    }
+
+    .feedback {
+      margin-top: 18px;
+      padding: 16px 20px;
+      border-radius: 18px;
+      font-size: 1.05rem;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.good {
+      background: #f0fdf4;
+      border: 2px solid #86efac;
+      color: #166534;
+    }
+
+    .feedback.bad {
+      background: #fef2f2;
+      border: 2px solid #fca5a5;
+      color: #991b1b;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+
+    .btn-next, .btn-start {
+      background: linear-gradient(135deg, var(--primary), #ff9248);
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      font-size: 1.15rem;
+      font-weight: bold;
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #c2410c;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-next:hover, .btn-start:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-next:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .center-screen {
+      text-align: center;
+      padding: 16px 8px;
+    }
+
+    .hero-icons {
+      font-size: 3.4rem;
+      margin-bottom: 12px;
+    }
+
+    .final-score {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 12px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="center-screen">
+      <h2>טוען את המעבדה...</h2>
+    </div>
+  </div>
+
+  <script>
+    window.onerror = function(msg, url, line) {
+      var el = document.getElementById("app");
+      if (el) {
+        el.innerHTML = "<div style='direction:ltr;text-align:left;color:#991b1b;padding:16px;'><b>JS Error:</b> " + msg + " (line " + line + ")</div>";
+      }
+    };
+
+    var QUESTIONS_PER_GAME = 8;
+
+    var questionBank = [
+      {
+        topic: "מגנטיות ומסיסות",
+        emoji: "🧲",
+        question: "דני ניסה למשוך שרשרת זהב בעזרת מגנט, אך השרשרת לא נמשכה. האם זה הגיוני?",
+        options: [
+          "כן, כי זהב לא נמשך למגנט (ברזל ופלדה נמשכים)",
+          "לא, כי כל המתכות תמיד נמשכות למגנט",
+          "כן, כי זהב נמס במים כמו סוכר"
+        ],
+        answer: 0,
+        explanation: "הגיוני בהחלט! ברזל ופלדה נמשכים למגנט, בעוד שזהב, כסף, נחושת ואלומיניום לא נמשכים."
+      },
+      {
+        topic: "מגנטיות ומסיסות",
+        emoji: "🧲",
+        question: "אילו מתכות נמשכות למגנט לפי החומר למבחן?",
+        options: [
+          "ברזל ופלדה",
+          "זהב וכסף",
+          "נחושת ואלומיניום"
+        ],
+        answer: 0,
+        explanation: "ברזל ופלדה נמשכים למגנט. זהב, כסף, נחושת ואלומיניום אינם נמשכים למגנט."
+      },
+      {
+        topic: "מגנטיות ומסיסות",
+        emoji: "💍",
+        question: "איזו מתכת מבין הבאות אינה נמשכת למגנט?",
+        options: [
+          "זהב",
+          "ברזל",
+          "פלדה"
+        ],
+        answer: 0,
+        explanation: "זהב, כסף, נחושת ואלומיניום לא נמשכים למגנט; רק ברזל ופלדה נמשכים."
+      },
+      {
+        topic: "מגנטיות ומסיסות",
+        emoji: "💧",
+        question: "אילו חומרים נמסים במים ויוצרים תמיסה זכה?",
+        options: [
+          "סוכר ומלח",
+          "חול ושמן",
+          "ברזל ופלדה"
+        ],
+        answer: 0,
+        explanation: "סוכר ומלח נמסים במים (תמיסה זכה), לעומת חול ושמן שאינם נמסים."
+      },
+      {
+        topic: "מגנטיות ומסיסות",
+        emoji: "🏖️",
+        question: "אילו מבין החומרים הבאים אינם נמסים במים?",
+        options: [
+          "חול ושמן",
+          "סוכר ומלח",
+          "מלח בלבד"
+        ],
+        answer: 0,
+        explanation: "חול ושמן לא נמסים במים. סוכר ומלח כן נמסים במים."
+      },
+      {
+        topic: "מגנטיות ומסיסות",
+        emoji: "🥄",
+        question: "מה קורה כשמערבבים סוכר בתוך כוס מים?",
+        options: [
+          "הסוכר נמס ומתקבלת תמיסה זכה",
+          "הסוכר נמשך למגנט",
+          "הסוכר הופך למבודד חום"
+        ],
+        answer: 0,
+        explanation: "סוכר מסיס במים ולכן נמס בהם ויוצר תמיסה זכה."
+      },
+      {
+        topic: "הולכת חום ובידוד",
+        emoji: "🍲",
+        question: "מדוע ידיות של סירי בישול עשויות מפלסטיק או מעץ ולא ממתכת?",
+        options: [
+          "כי עץ ופלסטיק הם מבודדי חום ומונעים כוויות",
+          "כי עץ ופלסטיק מוליכים חום מהר יותר ממתכת",
+          "כי מתכת נמסה בבישול"
+        ],
+        answer: 0,
+        explanation: "עץ, פלסטיק וקלקר הם מבודדי חום - הם מונעים מעבר חום ומגנים עלינו מכוויות."
+      },
+      {
+        topic: "הולכת חום ובידוד",
+        emoji: "🍳",
+        question: "אילו חומרים הם מוליכי חום מעולים שמעבירים חום מהר?",
+        options: [
+          "מתכות כמו אלומיניום, נחושת וברזל",
+          "עץ, פלסטיק וקלקר",
+          "שמן, חול ונייר"
+        ],
+        answer: 0,
+        explanation: "מתכות (אלומיניום, נחושת, ברזל) הן מוליכות חום מעולות ומעבירות חום מהר."
+      },
+      {
+        topic: "הולכת חום ובידוד",
+        emoji: "🧊",
+        question: "איזה חומר מתאים במיוחד לבודד חום ולהגן מפני כוויות?",
+        options: [
+          "קלקר, עץ או פלסטיק",
+          "נחושת או אלומיניום",
+          "ברזל או פלדה"
+        ],
+        answer: 0,
+        explanation: "עץ, פלסטיק וקלקר מונעים מעבר חום ולכן משמשים כמבודדי חום."
+      },
+      {
+        topic: "הולכת חום ובידוד",
+        emoji: "♨️",
+        question: "למה תחתית של סיר בישול מיוצרת לרוב ממתכת?",
+        options: [
+          "כי מתכת היא מוליכת חום מעולה שמעבירה חום מהר",
+          "כי מתכת מונעת מעבר חום לחלוטין",
+          "כי מתכת נמסה במים"
+        ],
+        answer: 0,
+        explanation: "מתכות מעבירות חום מהר, ולכן הן מתאימות להולכת חום אל האוכל שבסיר."
+      },
+      {
+        topic: "אמנות ההפרדה",
+        emoji: "🧲",
+        question: "מיה ערבבה בטעות סיכות ברזל עם אורז. באיזה כלי פשוט תפריד ביניהם במהירות?",
+        options: [
+          "בעזרת מגנט שימשוך את סיכות הברזל",
+          "בעזרת שפיכת שמן לקערה",
+          "בעזרת חימום האורז באש"
+        ],
+        answer: 0,
+        explanation: "מגנט ימשוך את סיכות הברזל במהירות והאורז יישאר מאחור."
+      },
+      {
+        topic: "אמנות ההפרדה",
+        emoji: "⚙️",
+        question: "איזו תכונה של סיכות הברזל מאפשרת להפריד אותן מהאורז בעזרת מגנט?",
+        options: [
+          "מגנטיות (משיכה למגנט)",
+          "מסיסות במים",
+          "היותן מבודדות חום"
+        ],
+        answer: 0,
+        explanation: "מפרידים תערובות בעזרת התכונות הייחודיות של כל חומר - סיכות הברזל נמשכות למגנט."
+      },
+      {
+        topic: "אמנות ההפרדה",
+        emoji: "🥣",
+        question: "מה קורה לחומרים בתוך תערובת?",
+        options: [
+          "החומרים שומרים על תכונותיהם",
+          "החומרים מאבדים את כל התכונות שלהם לנצח",
+          "כל החומרים הופכים למתכת"
+        ],
+        answer: 0,
+        explanation: "בתערובת החומרים שומרים על תכונותיהם, ולכן אפשר להפריד ביניהם."
+      },
+      {
+        topic: "אמנות ההפרדה",
+        emoji: "🏖️",
+        question: "בתערובת של חול וברזל, מה קורה כשמקרבים מגנט?",
+        options: [
+          "הברזל נמשך למגנט והחול נשאר מאחור",
+          "החול נמשך למגנט והברזל נמס",
+          "שניהם נמסים והופכים לתמיסה זכה"
+        ],
+        answer: 0,
+        explanation: "הברזל נמשך למגנט בזכות תכונת המגנטיות שלו, בעוד שהחול נשאר מאחור."
+      },
+      {
+        topic: "משולש הבערה",
+        emoji: "🔥",
+        question: "מהם שלושת התנאים ההכרחיים לקיומה של אש במשולש הבערה?",
+        options: [
+          "חמצן, חומר דלק וחום",
+          "מים, חול ורוח",
+          "אור, ברזל וסוכר"
+        ],
+        answer: 0,
+        explanation: "כדי שתהיה אש, שלושת התנאים חייבים להתקיים יחד: חמצן, חומר דלק וחום."
+      },
+      {
+        topic: "משולש הבערה",
+        emoji: "🧯",
+        question: "כאשר מכסים מדורה בחול או בשמיכה כבדה, האש דועכת ונכבית. איזה תנאי מנוטרל?",
+        options: [
+          "החמצן (האוויר שמסביב לאש נחסם)",
+          "חומר הדלק הופך למים",
+          "המגנטיות של המדורה"
+        ],
+        answer: 0,
+        explanation: "כשמכסים אש בחול או בשמיכה כבדה, מונעים ממנה חמצן - ואם מסירים תנאי אחד ממשולש הבערה, האש תכבה!"
+      },
+      {
+        topic: "משולש הבערה",
+        emoji: "🪵",
+        question: "מהו הכלל המרכזי של משולש הבערה?",
+        options: [
+          "שלושת התנאים חייבים להתקיים יחד - ואם נסיר תנאי אחד, האש תכבה",
+          "מספיק תנאי אחד בלבד כדי שתידלק אש",
+          "אש יכולה לבעור גם בלי חמצן ובלי חום"
+        ],
+        answer: 0,
+        explanation: "כל שלושת התנאים (חמצן, חומר דלק וחום) צריכים להיות יחד, והסרת אחד מהם מכבה את האש."
+      },
+      {
+        topic: "משולש הבערה",
+        emoji: "🌬️",
+        question: "מהו חמצן במשולש הבערה?",
+        options: [
+          "גז שנמצא באוויר והוא אחד מתנאי הבערה",
+          "חומר דלק מוצק כמו פחם או עץ",
+          "כלי שמבודד חום בסיר"
+        ],
+        answer: 0,
+        explanation: "חמצן הוא גז באוויר, והוא אחד משלושת התנאים שצריכים להתקיים יחד כדי שתהיה אש."
+      },
+      {
+        topic: "חומרי דלק והסביבה",
+        emoji: "⛽",
+        question: "מהו היתרון של חומרי דלק (כמו נפט, בנזין, פחם וגז), ומה הסכנה המרכזית בשריפתם?",
+        options: [
+          "מפיקים אנרגיה וחימום, אך שריפתם גורמת לזיהום אוויר ופליטת גזים רעילים",
+          "מנקים את האוויר, אך מקפיאים את המים",
+          "מפרידים תערובות, אך הורסים מגנטים"
+        ],
+        answer: 0,
+        explanation: "חומרי דלק עוזרים להפקת אנרגיה, חימום והנעת כלי רכב, אך שריפתם גורמת לזיהום אוויר קשה הפוגע בסביבה ובבריאות."
+      },
+      {
+        topic: "חומרי דלק והסביבה",
+        emoji: "🚗",
+        question: "אילו דוגמאות לחומרי דלק מופיעות בחומר למבחן?",
+        options: [
+          "נפט, בנזין, פחם וגז",
+          "סוכר, מלח, חול ושמן בישול",
+          "קלקר, עץ ואלומיניום"
+        ],
+        answer: 0,
+        explanation: "נפט, בנזין, פחם וגז הם חומרי דלק המשמשים להפקת אנרגיה, חימום והנעת כלי רכב."
+      },
+      {
+        topic: "חומרי דלק והסביבה",
+        emoji: "🏭",
+        question: "מהי הסכנה המרכזית של שריפת חומרי דלק מרובים על איכות האוויר בכדור הארץ?",
+        options: [
+          "זיהום אוויר קשה ופליטת עשן וגזים רעילים הפוגעים בסביבה ובבריאות",
+          "הפיכת האוויר למבודד חום",
+          "הגברת המשיכה של מגנטים"
+        ],
+        answer: 0,
+        explanation: "שריפת חומרי דלק גורמת לזיהום אוויר קשה ולפליטת עשן וגזים רעילים הפוגעים בסביבה ובבריאות שלנו."
+      },
+      {
+        topic: "חומרי דלק והסביבה",
+        emoji: "🔥",
+        question: "אילו חומרים יכולים לשמש כחומר דלק לפי החומר למבחן?",
+        options: [
+          "עץ, פחם, נייר ונפט",
+          "פלסטיק, קלקר וזכוכית",
+          "מלח, סוכר ומים"
+        ],
+        answer: 0,
+        explanation: "עץ, פחם, נייר ונפט הם דוגמאות לחומרי דלק."
+      },
+      {
+        topic: "מחזור החיים של החומרים",
+        emoji: "♻️",
+        question: "איך אנחנו יכולים לשמור על הסביבה במסגרת מחזור החיים של החומרים?",
+        options: [
+          "באמצעות שימוש חוזר ומיחזור",
+          "על ידי שריפת כמה שיותר חומרי דלק בכל יום",
+          "על ידי השלכת כל החומרים לסביבה ללא מיון"
+        ],
+        answer: 0,
+        explanation: "שומרים על הסביבה בשימוש חוזר ובמיחזור."
+      },
+      {
+        topic: "מחזור החיים של החומרים",
+        emoji: "🔄",
+        question: "מה קורה במחזור החיים של החומרים כפי שמופיע בסיכום?",
+        options: [
+          "בוחרים חומרים לפי תכונות, מערבבים/מפרידים, מפיקים אנרגיה ושומרים על הסביבה",
+          "רק מערבבים חומרים ולא משתמשים בהם לעולם",
+          "כל חומר הופך מיד לחום בלי תכונות"
+        ],
+        answer: 0,
+        explanation: "הכל מחובר: בוחרים חומרים לפי תכונות, לפעמים מערבבים ומפרידים אותם, מפיקים אנרגיה באש ושומרים על הסביבה בשימוש חוזר ומיחזור."
+      }
+    ];
+
+    var activeQuestions = [];
+    var recentIds = [];
+    var currentIndex = 0;
+    var score = 0;
+    var answered = false;
+
+    function shuffleArray(arr) {
+      var copy = arr.slice();
+      for (var i = copy.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var temp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = temp;
+      }
+      return copy;
+    }
+
+    function pickFreshQuestions() {
+      var indexedBank = [];
+      for (var i = 0; i < questionBank.length; i++) {
+        indexedBank.push({ id: i, data: questionBank[i] });
+      }
+
+      var freshPool = indexedBank.filter(function(item) {
+        return recentIds.indexOf(item.id) === -1;
+      });
+
+      var selected = shuffleArray(freshPool).slice(0, QUESTIONS_PER_GAME);
+
+      if (selected.length < QUESTIONS_PER_GAME) {
+        var usedIds = selected.map(function(s) { return s.id; });
+        var extraPool = shuffleArray(indexedBank.filter(function(item) {
+          return usedIds.indexOf(item.id) === -1;
+        }));
+        selected = selected.concat(extraPool.slice(0, QUESTIONS_PER_GAME - selected.length));
+      }
+
+      recentIds = selected.map(function(s) { return s.id; });
+
+      return selected.map(function(item) {
+        var q = item.data;
+        var tagged = q.options.map(function(text, idx) {
+          return { text: text, isCorrect: idx === q.answer };
+        });
+        var shuffled = shuffleArray(tagged);
+        var correctIdx = 0;
+        for (var k = 0; k < shuffled.length; k++) {
+          if (shuffled[k].isCorrect) correctIdx = k;
+        }
+        return {
+          topic: q.topic,
+          emoji: q.emoji,
+          question: q.question,
+          options: shuffled.map(function(o) { return o.text; }),
+          answer: correctIdx,
+          explanation: q.explanation
+        };
+      });
+    }
+
+    function renderStartScreen() {
+      var app = document.getElementById("app");
+      app.innerHTML =
+        '<div class="header">' +
+          '<div class="brand">' +
+            '<div class="flask-badge">🧪</div>' +
+            '<div>' +
+              '<h1>מעבדת המדען הצעיר</h1>' +
+              '<p class="subtitle">משחק הכנה למבחן במדעים - כיתה ג</p>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="center-screen">' +
+          '<div class="hero-icons">🧲 🍲 🔥 🌍</div>' +
+          '<h2>מוכנים לחקור את עולם החומרים?</h2>' +
+          '<p style="font-size:1.1rem; color:#4b5563; max-width:560px; margin:12px auto 24px;">' +
+            'בכל משחק יעלו ' + QUESTIONS_PER_GAME + ' שאלות חדשות ומעורבבות מתוך מאגר של ' + questionBank.length + ' שאלות.' +
+          '</p>' +
+          '<button class="btn-start" onclick="startGame()">יאללה, נתחיל!</button>' +
+        '</div>';
+    }
+
+    function startGame() {
+      activeQuestions = pickFreshQuestions();
+      currentIndex = 0;
+      score = 0;
+      answered = false;
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answered = false;
+      var q = activeQuestions[currentIndex];
+      var progressPercent = (currentIndex / activeQuestions.length) * 100;
+      var app = document.getElementById("app");
+
+      var optionsHtml = "";
+      for (var i = 0; i < q.options.length; i++) {
+        optionsHtml += '<button class="option-btn" onclick="selectOption(' + i + ')">' + q.options[i] + '</button>';
+      }
+
+      var nextLabel = currentIndex === activeQuestions.length - 1 ? "לסיום המשחק" : "לשאלה הבאה";
+
+      app.innerHTML =
+        '<div class="header">' +
+          '<div class="brand">' +
+            '<div class="flask-badge">🧪</div>' +
+            '<div>' +
+              '<h1>מעבדת המדען הצעיר</h1>' +
+              '<p class="subtitle">שאלה ' + (currentIndex + 1) + ' מתוך ' + activeQuestions.length + '</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="stats">' +
+            '<div class="pill score">ניקוד: ' + score + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="progress-wrap">' +
+          '<div class="progress-bar" style="width:' + progressPercent + '%"></div>' +
+        '</div>' +
+        '<span class="topic-tag">' + q.topic + '</span>' +
+        '<div class="question-box">' +
+          '<div class="visual-emoji">' + q.emoji + '</div>' +
+          '<p class="question-text">' + q.question + '</p>' +
+        '</div>' +
+        '<div class="options">' + optionsHtml + '</div>' +
+        '<div class="feedback" id="feedback"></div>' +
+        '<div class="actions">' +
+          '<button class="btn-next" id="nextBtn" onclick="nextQuestion()" disabled>' + nextLabel + '</button>' +
+        '</div>';
+    }
+
+    function selectOption(idx) {
+      if (answered) return;
+      answered = true;
+
+      var q = activeQuestions[currentIndex];
+      var buttons = document.querySelectorAll(".option-btn");
+      var feedback = document.getElementById("feedback");
+      var nextBtn = document.getElementById("nextBtn");
+
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].disabled = true;
+        if (i === q.answer) buttons[i].classList.add("correct");
+        if (i === idx && i !== q.answer) buttons[i].classList.add("wrong");
+      }
+
+      if (idx === q.answer) {
+        score += 10;
+        document.querySelector(".pill.score").textContent = "ניקוד: " + score;
+        feedback.className = "feedback show good";
+        feedback.innerHTML = "<strong>כל הכבוד! +10 נקודות</strong><br>" + q.explanation;
+      } else {
+        feedback.className = "feedback show bad";
+        feedback.innerHTML = "<strong>כמעט! בואו נבדוק יחד</strong><br>" + q.explanation;
+      }
+
+      nextBtn.disabled = false;
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex < activeQuestions.length) {
+        renderQuestion();
+      } else {
+        renderEndScreen();
+      }
+    }
+
+    function renderEndScreen() {
+      var maxScore = activeQuestions.length * 10;
+      var app = document.getElementById("app");
+      var msg =
+        score >= 70
+          ? "אלופי המעבדה! אתם מוכנים למבחן במדעים!"
+          : score >= 40
+          ? "עבודה טובה מאוד! עוד קצת חזרה ואתם שם."
+          : "התחלה מצוינת! שחקו שוב עם סט שאלות חדש ותראו איך משתפרים.";
+
+      app.innerHTML =
+        '<div class="header">' +
+          '<div class="brand">' +
+            '<div class="flask-badge">🏆</div>' +
+            '<div>' +
+              '<h1>סיימתם את הסבב!</h1>' +
+              '<p class="subtitle">כל הכבוד למדענים הצעירים</p>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="center-screen">' +
+          '<div class="hero-icons">🔬 🌟 🎉</div>' +
+          '<div class="final-score">' + score + ' / ' + maxScore + ' נקודות</div>' +
+          '<p style="font-size:1.2rem; margin: 12px 0 24px;">' + msg + '</p>' +
+          '<button class="btn-start" onclick="startGame()">משחק חדש (שאלות חדשות)</button>' +
+        '</div>';
+    }
+
+    renderStartScreen();
+  </script>
+</body>
+</html>
